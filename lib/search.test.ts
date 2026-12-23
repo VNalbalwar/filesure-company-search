@@ -71,6 +71,34 @@ describe('tightened rules', () => {
   })
 })
 
+describe('other ways of writing a name', () => {
+  test.each([
+    ['Bluepeak Infrastructure', 'Bluepeak Infra'],
+    ['Kaveriya Electricals Co', 'Kaveriya Electricals'],
+    ['Quillon Trading Company', 'Quillon Trading'],
+  ])('"%s" finds the same as "%s"', (written, plain) => {
+    expect(numbers(written).length).toBeGreaterThan(0)
+    expect(numbers(written)).toEqual(numbers(plain))
+  })
+
+  test.each(['Bluepeak Infratech', 'Quillon Traders', 'Company Quillon Trading'])('"%s" is still not a match', (query) => {
+    expect(run(query).matches).toEqual([])
+  })
+
+  test('typing the long forms never loses the company on the way', () => {
+    for (const [full, number] of [
+      ['Bluepeak Infrastructure', 'U86225WB2009PTC173706'],
+      ['Quillon Trading Company', 'U18201KL2015PLC112193'],
+      ['Quillon Agriculture', 'U91543WB1991PTC100411'],
+    ]) {
+      for (let length = 2; length <= full.length; length++) {
+        const typed = full.slice(0, length).trim()
+        expect(numbers(typed), typed).toContain(number)
+      }
+    }
+  })
+})
+
 describe('unusual input', () => {
   test.each(['', '   '])('empty "%s" browses every company, A to Z', (query) => {
     const found = run(query)
@@ -142,6 +170,16 @@ describe('every company can be found', () => {
   test('by its full former name', () => {
     const missing = companies.filter((c) => c.oldName && !numbers(c.oldName).includes(c.number))
     expect(missing.map((c) => c.oldName)).toEqual([])
+  })
+
+  test('by its name written out in full', () => {
+    const written = (name: string) =>
+      name
+        .replace(/\bInfra\b/, 'Infrastructure')
+        .replace(/\bAgro\b/, 'Agriculture')
+        .replace(/( Private)? Limited$/, ' Company')
+    const missing = companies.filter((c) => !numbers(written(c.name)).includes(c.number))
+    expect(missing.map((c) => c.name)).toEqual([])
   })
 
   test('typing "Devgiri P" still puts Devgiri Packaging first', () => {

@@ -39,7 +39,7 @@ export function parseName(text: string): { words: string[]; legal: Legal } {
     const last = words[words.length - 1]
     if (last === 'ltd' || editDistance(last, 'limited') <= 1) legal ??= 'public'
     else if (last === 'pvt' || (last === 'p' && legal) || editDistance(last, 'private') <= 1) legal = 'private'
-    else if (last !== 'llp') break
+    else if (!['llp', 'co', 'company'].includes(last)) break
     words.pop()
   }
   return { words, legal }
@@ -52,8 +52,12 @@ type Query = { words: string[]; legal: Legal; extraFixes: number }
 function readings(text: string): Query[] {
   const full = { ...parseName(text), extraFixes: 0 }
   const last = full.words.at(-1)
-  const halfLegal = full.words.length > 1 && ['private', 'limited', 'pvt', 'ltd'].some((w) => w.startsWith(last!))
-  if (!halfLegal) return [full]
+  if (full.words.length < 2) return [full]
+  const halfEnding =
+    ['private', 'limited', 'pvt', 'ltd'].some((w) => w.startsWith(last!)) ||
+    // A lone "c" after one word is more likely the start of "chemicals"
+    ('company'.startsWith(last!) && (last!.length > 1 || full.words.length > 2))
+  if (!halfEnding) return [full]
   return [full, { ...parseName(full.words.slice(0, -1).join(' ')), extraFixes: 0.5 }]
 }
 
@@ -74,12 +78,20 @@ export function editDistance(a: string, b: string): number {
   return d[a.length][b.length]
 }
 
+// The data writes these two short. People often write them out in full.
+const LONG_FORMS: Record<string, string> = { infra: 'infrastructure', agro: 'agriculture' }
+
 // Names reuse a few dozen words, so remember each comparison
 const costs = new Map<string, number | undefined>()
 
 function wordCost(typed: string, word: string): number | undefined {
   const key = `${typed} ${word}`
-  if (!costs.has(key)) costs.set(key, compareWords(typed, word))
+  if (!costs.has(key)) {
+    const long = LONG_FORMS[word]
+    const short = compareWords(typed, word)
+    const full = long ? compareWords(typed, long) : undefined
+    costs.set(key, full === undefined || (short !== undefined && short < full) ? short : full)
+  }
   return costs.get(key)
 }
 
@@ -219,7 +231,7 @@ export function search(companies: Company[], query: string, filters: Filters = {
   if (!text) {
     // Filters only: A to Z, then newest, so shared names sit together
     const all = [...companies]
-      .sort((a, b) => a.name.localeCompare(b.name) || b.incorporated.localeCompare(a.incorporated))
+      .sort((a, b) => a.name.localeCompare(b.name, 'en') || b.incorporated.localeCompare(a.incorporated))
       .map((company): Match => ({ company, field: 'name', words: [], complete: false, rank: [] }))
     return answer(all, { kind: 'browse' })
   }
