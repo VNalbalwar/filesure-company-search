@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { parseCompanies } from './companies'
-import { parseName, search, type Filters } from './search'
+import { highlight, parseName, search, type Filters } from './search'
 
 const companies = parseCompanies(readFileSync(new URL('../companies.csv', import.meta.url), 'utf8'))
 const run = (query: string, filters?: Filters) => search(companies, query, filters)
@@ -96,6 +96,40 @@ describe('other ways of writing a name', () => {
         expect(numbers(typed), typed).toContain(number)
       }
     }
+  })
+})
+
+describe('what the screen needs', () => {
+  test('counts companies sharing the first result\'s name', () => {
+    expect(run('devgiri chemicals').sharedName).toEqual({ name: 'Devgiri Chemicals Private Limited', count: 5 })
+    expect(run('devgiri').sharedName).toBeUndefined()
+  })
+
+  test('points to a company that used the name before', () => {
+    const found = run('devgiri chemicals')
+    const { at, number, count } = found.formerName!
+    expect(count).toBe(1)
+    expect(found.matches[at].company.number).toBe(number)
+    expect(found.matches[at].field).toBe('oldName')
+    expect(run('Everline Foods').formerName).toBeUndefined()
+  })
+
+  test('marks the matched part of a partial number only', () => {
+    expect(run('104110').matches[0].numberPart).toEqual([15, 21])
+    expect(run('U52469TN').matches[0].numberPart).toEqual([0, 8])
+    expect(run('U52469TN2007PTC116303').matches[0].numberPart).toBeUndefined()
+  })
+
+  test('marks matched words, leaving "India" and the legal ending plain', () => {
+    expect(highlight('Tarangini Chemicals (India) Private Limited', ['tarangini', 'chemicals'])).toEqual([
+      { text: 'Tarangini Chemicals', marked: true },
+      { text: ' (', marked: false },
+      { text: 'India', marked: false },
+      { text: ') ', marked: false },
+      { text: 'Private', marked: false },
+      { text: ' ', marked: false },
+      { text: 'Limited', marked: false },
+    ])
   })
 })
 

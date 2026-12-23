@@ -8,6 +8,7 @@ export type Match = {
   words: string[] // words of that name the query matched, for highlighting
   complete: boolean // every word of that name was matched
   rank: number[] // compared left to right, lower comes first
+  numberPart?: [start: number, end: number] // matched part of a partial number
 }
 
 export type Search = {
@@ -16,6 +17,10 @@ export type Search = {
   hidden: number // matches removed by the filters
   suggestion?: Company // a number one character away. Never counted as a match
   narrower?: { word: string; count: number } // nothing matched, but this word alone does
+  number?: string // the query, when it was read as a company number
+  sharedName?: { name: string; count: number } // the first result has namesakes
+  // a company that used this name before is listed below current ones
+  formerName?: { at: number; number: string; name: string; count: number }
 }
 
 const MAX_INPUT = 100
@@ -208,9 +213,54 @@ function matchNumber(companies: Company[], number: string): Match[] {
     : /^\d{6}$/.test(number) ? (n: string) => n.endsWith(number)
     : /^[LU]/.test(number) && number.length >= 8 && number.length < 21 ? (n: string) => n.startsWith(number)
     : () => false
+  const part: Match['numberPart'] =
+    number.length === 21 ? undefined
+    : /^\d{6}$/.test(number) ? [15, 21]
+    : [0, number.length]
   return companies
     .filter((company) => test(company.number))
-    .map((company) => ({ company, field: 'number', words: [], complete: true, rank: [] }))
+    .map((company) => ({ company, field: 'number', words: [], complete: true, rank: [], numberPart: part }))
+}
+
+// ---- What the first screen of results could hide ---------------------------
+
+function notes(matches: Match[]): Pick<Search, 'sharedName' | 'formerName'> {
+  const first = matches[0]
+  const namesakes =
+    first?.field === 'name' && first.complete
+      ? matches.filter((m) => m.company.name === first.company.name).length
+      : 0
+  const firstCurrent = matches.findIndex((m) => m.field === 'name')
+  const renamed = matches.filter(
+    (m, i) => m.field === 'oldName' && m.complete && firstCurrent !== -1 && i > firstCurrent,
+  )
+  return {
+    sharedName: namesakes > 1 ? { name: first.company.name, count: namesakes } : undefined,
+    formerName: renamed.length
+      ? {
+          at: matches.indexOf(renamed[0]),
+          number: renamed[0].company.number,
+          name: renamed[0].company.name,
+          count: renamed.length,
+        }
+      : undefined,
+  }
+}
+
+// Splits a name into plain and matched pieces, for marking on screen
+export function highlight(name: string, words: string[]): { text: string; marked: boolean }[] {
+  const parts: { text: string; marked: boolean }[] = []
+  for (const text of name.split(/([a-z0-9]+)/i).filter(Boolean)) {
+    const marked = words.includes(text.toLowerCase())
+    const gap = parts.at(-1)
+    const before = parts.at(-2)
+    // one mark across "Devgiri Chemicals", not two
+    if (marked && before?.marked && gap?.text === ' ') {
+      parts.pop()
+      before.text += ' ' + text
+    } else parts.push({ text, marked })
+  }
+  return parts
 }
 
 // ---- Search ---------------------------------------------------------------
@@ -239,14 +289,14 @@ export function search(companies: Company[], query: string, filters: Filters = {
   const number = asNumber(text)
   if (number) {
     const found = matchNumber(companies, number)
-    if (found.length) return answer(found)
+    if (found.length) return answer(found, { number })
     const tooShort = /^\d{1,5}$/.test(number) || (/^[LU]/.test(number) && number.length < 8)
     if (tooShort) return nothing('short-number')
     const near =
       number.length >= 20 && number.length <= 22
         ? companies.filter((company) => editDistance(number, company.number) === 1)
         : []
-    return answer([], { suggestion: near.length === 1 ? near[0] : undefined })
+    return answer([], { number, suggestion: near.length === 1 ? near[0] : undefined })
   }
 
   if (text.length > MAX_INPUT) return nothing('too-long')
@@ -256,7 +306,7 @@ export function search(companies: Company[], query: string, filters: Filters = {
   if (words.join('').length < 2) return nothing('too-short')
 
   const all = matchNames(companies, queries)
-  if (all.length || words.length < 2) return answer(all)
+  if (all.length || words.length < 2) return answer(all, notes(all.filter(keep)))
 
   const narrower = words
     .map((word) => ({ word, count: matchNames(companies, [{ words: [word], legal, extraFixes: 0 }]).filter(keep).length }))
