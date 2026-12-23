@@ -1,0 +1,154 @@
+# Company search: design
+
+**Who and why.** CAs, lawyers and business owners, on their first visit, finding one company among near-twins. It is a tool, not a landing page: the search box is the first thing on screen.
+
+**One idea.** The page reads like a register you can compare down: one ruled list with aligned columns, so the differences between two similar companies line up. No card grid, no hero, no gradients.
+
+## Colour (light only)
+
+| Token | Value | Use |
+|---|---|---|
+| `ground` | `#F6F5F9` | page |
+| `surface` | `#FFFFFF` | search box, results list |
+| `ink` | `#1E1B2E` | names, body |
+| `muted` | `#5A576E` | secondary text |
+| `line` | `#E3E0EA` | rules between rows |
+| `control-line` | `#8B879E` | input and select borders |
+| `accent` | `#A860B9` | FileSure purple: focus ring |
+| `accent-strong` | `#85399A` | wordmark, buttons, links (FileSure purple is too light for small text) |
+| `mark` | `#F0E2F4` | behind matched words |
+
+Status badges always carry the word, so colour is never the only signal.
+
+| Status | Text on background |
+|---|---|
+| Active | `#17663A` on `#E5F4EA` |
+| Under Liquidation | `#AE1C14` on `#FDECEA` |
+| Amalgamated | `#7A4A00` on `#FCF0D6` |
+| Strike Off | `#47445A` on `#E9E7EF` |
+
+All text pairs measure at least 6:1. `control-line` is 3.5:1.
+
+## Type
+
+- **Atkinson Hyperlegible Next** for everything. It was drawn to keep similar characters apart (0/O, 1/I/l), which matters when comparing near-identical names.
+- **Atkinson Hyperlegible Mono** for company numbers only, so they line up row to row.
+- Both load through `next/font` (self-hosted). Tabular figures for dates and money.
+
+| Size | Weight | Use |
+|---|---|---|
+| 28px (24 on phone) | 700 | page title |
+| 18px | 700 | company name |
+| 16px | 400 | body, inputs (16px stops iOS zooming) |
+| 14px | 400 | secondary lines, numbers, column headings |
+| 13px | 700 | status badge |
+
+## Space and shape
+
+- 4px grid: 4, 8, 12, 16, 24, 32, 48.
+- One column, 880px at most, left aligned. Side padding 16px (phone), 24px (desktop).
+- Radius: controls 10px, results list 12px, badges fully round. No shadows.
+- Anything tappable is at least 44px high.
+
+## Signature: the company number
+
+`U52469`**`TN2007`**`PTC116303`: state and year in `ink`, the rest in `muted`, so they can be checked against the columns beside them. No spaces are added, so selecting or copying gives the exact number. A partial number search marks the matched part.
+
+## Layout
+
+Desktop (768px and up):
+
+```
+FileSure
+
+Find a company
+Search by current name, former name or company number.
+
+[ search   Devgiri Chemicals                                          x ]
+[ All states v ]   [ All statuses v ]
+
+6 matches. 5 share the name "Devgiri Chemicals Private Limited":
+compare state, date and number.
+Also the former name of Lotusfield Chemicals (India) Limited. Jump to it
+
++-----------------------------------------------------------------------+
+| Company                          Registered      Paid-up      Status  |
+|-----------------------------------------------------------------------|
+| Devgiri Chemicals Private Ltd.   Tamil Nadu      ₹3.51 crore  Active  |
+| U82121TN2018PTC174117 [copy]     25 Jan 2018                          |
+|                                  (8 years)                            |
+|-----------------------------------------------------------------------|
+| Devgiri Chemicals Private Ltd.   Tamil Nadu      ₹2.40 crore  Active  |
+| Formerly Udayan Chemicals Pvt Ltd  28 Jul 2007                        |
+| U52469TN2007PTC116303 [copy]     (19 years)                           |
++-----------------------------------------------------------------------+
+                          [ Show more ]
+Sample data: 600 made-up companies. Not official records.
+```
+
+(Names are never shortened in the real page; "Ltd." above only fits the drawing.)
+
+Phone (under 768px): same order, stacked, no column headings.
+
+```
+FileSure
+Find a company
+[ search  Devgiri Chem..   x ]
+[ All states v ][ All statuses v ]
+6 matches
++----------------------------+
+| Devgiri Chemicals Private  |
+| Limited                    |
+| (Active)                   |
+| Tamil Nadu                 |
+| 25 Jan 2018 (8 years)      |
+| U82121TN2018PTC174117 [copy]
+| Paid-up ₹3.51 crore        |
+|----------------------------|
+```
+
+## States
+
+| State | What shows |
+|---|---|
+| Loading | Box disabled, "Loading companies" |
+| First visit | Three examples that fill the box when clicked: by name, by former name, by number |
+| Filters, no query | The filtered list |
+| Results | Count, then notes (shared name, former name), then the list, 20 at a time |
+| Matched a former name | "Formerly ..." marked and labelled "Matched former name" |
+| No match | "No company matches '...'". Try fewer words, a former name, or the company number. If one word matches: "See 29 matching Devgiri" |
+| Number not found | "No company has the number ..." and, if one is a character away, its name with "Show this company" |
+| Hidden by filters | "3 matches are hidden by your filters." with "Clear filters" |
+| Too little | "Type at least two letters of the name." |
+| Too long (over 100 characters, no number inside) | "Paste just the company's name or number." |
+
+Rows are not links (there is no detail page), so they have no hover effect.
+
+| Control | States |
+|---|---|
+| Search box | rest, hover, focus (2px `accent` ring), filled (clear button; Esc also clears), disabled |
+| Select | rest, hover, focus, filtering (`accent-strong` border) |
+| Copy | rest, hover, focus, copied (tick and "Copied", 1.5s), failed ("Select the number to copy it") |
+| Text buttons | rest, hover (underline), focus, pressed |
+
+Result counts and copy results are announced to screen readers.
+
+## Motion
+
+Only when the set of companies on screen changes, or after a click. 120 to 200ms, ease-out. No page-load animation.
+
+| Moment | Motion |
+|---|---|
+| Typing | New rows fade in. Rows already there do not move or replay. Removed rows vanish at once. |
+| Changing a filter, clearing filters | Removed rows fade out, the rest slide up into place |
+| Show more | New rows fade in |
+| No-match and other messages | Fade in once, not again while you keep typing |
+| Copy | Tick scales in |
+
+Reduced motion (`MotionConfig reducedMotion="user"`): no sliding or scaling, only short fades. Motion's features load after first paint, so animation never delays typing.
+
+## Components
+
+- From shadcn/ui: `native-select`, `input-group` (search box with icon and clear button), `button`.
+- Written here: result row, status badge, messages.
+- Selects are the browser's own. On a phone that opens the system picker: large targets, never clipped, works with keyboard and screen readers, and needs no extra code.
