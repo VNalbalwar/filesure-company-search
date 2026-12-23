@@ -1,9 +1,9 @@
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-// 24000000 -> "₹2.4 crore", 1500000 -> "₹15 lakh"
+// 24000000 -> "₹2.40 crore" (always two decimals), 1500000 -> "₹15 lakh"
 export function rupees(amount: number): string {
-  const [unit, size] = amount >= 1e7 ? ['crore', 1e7] : ['lakh', 1e5]
-  return `₹${Number((amount / Number(size)).toFixed(2))} ${unit}`
+  if (amount >= 1e7) return `₹${(amount / 1e7).toFixed(2)} crore`
+  return `₹${Number((amount / 1e5).toFixed(2))} lakh`
 }
 
 // "2007-07-28" -> "28 Jul 2007"
@@ -19,13 +19,7 @@ export function age(iso: string, today = new Date()): string {
   return years < 1 ? 'under a year' : years === 1 ? '1 year' : `${years} years`
 }
 
-// A number in pieces: state and year stand out, and a partial match is marked
-export function numberPieces(number: string, matched?: [number, number]) {
-  const stops = [0, 6, 12, number.length, ...(matched ?? [])]
-  const cuts = [...new Set(stops)].sort((a, b) => a - b)
-  return cuts.slice(0, -1).map((from, i) => ({
-    text: number.slice(from, cuts[i + 1]),
-    strong: from >= 6 && from < 12,
-    marked: !!matched && from >= matched[0] && from < matched[1],
-  }))
+// A company number as [before, matched, after], to mark a partial search
+export function splitNumber(number: string, [start, end]: [number, number] = [0, 0]) {
+  return [number.slice(0, start), number.slice(start, end), number.slice(end)]
 }

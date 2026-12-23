@@ -4,7 +4,7 @@ import { CheckIcon, CopyIcon } from 'lucide-react'
 import * as m from 'motion/react-m'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { age, date, numberPieces, rupees } from '@/lib/format'
+import { age, date, rupees, splitNumber } from '@/lib/format'
 import { highlight, type Match } from '@/lib/search'
 
 export const COLUMNS = 'md:grid md:grid-cols-[minmax(0,1fr)_8.5rem_7rem_9rem] md:gap-x-4'
@@ -26,6 +26,7 @@ function Name({ text, words }: { text: string; words: string[] }) {
 export default function CompanyRow({ match }: { match: Match }) {
   const { company, field, words, numberPart } = match
   const former = field === 'oldName'
+  const [before, matched, after] = splitNumber(company.number, numberPart)
 
   return (
     <div className={`flex flex-col items-start gap-1 p-4 ${COLUMNS}`}>
@@ -56,16 +57,11 @@ export default function CompanyRow({ match }: { match: Match }) {
       </p>
 
       <div className="flex items-center gap-1 md:col-start-1 md:row-start-2 md:self-end">
-        <span className="font-mono text-sm break-all">
-          {numberPieces(company.number, numberPart).map((piece) => {
-            const style = piece.strong ? 'font-bold text-foreground' : 'text-muted-foreground'
-            const Tag = piece.marked ? 'mark' : 'span'
-            return (
-              <Tag key={piece.text} className={style}>
-                {piece.text}
-              </Tag>
-            )
-          })}
+        <span className="mr-1 text-sm text-muted-foreground">CIN</span>
+        <span className="font-mono text-sm break-all text-muted-foreground">
+          {before}
+          {matched && <mark>{matched}</mark>}
+          {after}
         </span>
         <CopyButton number={company.number} />
       </div>

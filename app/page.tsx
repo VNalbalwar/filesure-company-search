@@ -9,12 +9,12 @@ export default function Page() {
 
   return (
     <div className="mx-auto max-w-[928px] px-4 pb-12 md:px-6">
-      <header className="py-4">
+      <header className="py-2 md:py-4">
         <span className="text-lg font-bold text-primary">FileSure</span>
       </header>
       <main>
-        <h1 className="mt-4 text-2xl font-bold md:mt-8 md:text-[28px]">Find a company</h1>
-        <p className="mt-1 text-muted-foreground">Search by current name, former name or company number.</p>
+        <h1 className="mt-1 text-2xl font-bold md:mt-8 md:text-[28px]">Find a company</h1>
+        <p className="mt-1 text-sm text-muted-foreground md:text-base">Search by current name, former name or company number.</p>
         <Search companies={companies} />
       </main>
       <footer className="mt-12 text-sm text-muted-foreground">

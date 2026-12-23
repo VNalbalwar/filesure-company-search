@@ -167,8 +167,9 @@ describe('unusual input', () => {
     expect(none).toMatchObject({ kind: 'none', hidden: 1 })
   })
 
-  test('nothing matches, but one of the words does', () => {
-    expect(run('Devgiri Rockets').narrower?.word).toBe('devgiri')
+  test('nothing matches, but one of the words does, shown as typed', () => {
+    expect(run('Devgiri Rockets').narrower?.word).toBe('Devgiri')
+    expect(run('DEVGIRI rockets').narrower?.word).toBe('DEVGIRI')
   })
 })
 

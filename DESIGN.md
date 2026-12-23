@@ -48,11 +48,12 @@ Text on `ground`, `surface` and the status badges measures at least 6:1. On `mar
 - 4px grid: 4, 8, 12, 16, 24, 32, 48.
 - One column, 880px at most, left aligned. Side padding 16px (phone), 24px (desktop).
 - Radius: controls 10px, results list 12px, badges fully round. No shadows.
+- On phones the space above the results is kept tight, so they show above the keyboard. Nothing moves when someone starts typing.
 - Anything tappable is at least 44px high.
 
 ## Signature: the company number
 
-`U52469`**`TN2007`**`PTC116303`: state and year in `ink`, the rest in `muted`, so they can be checked against the columns beside them. No spaces are added, so selecting or copying gives the exact number. A partial number search marks the matched part.
+`CIN U52469TN2007PTC116303`: labelled "CIN", in mono, all in `muted`. No part is emphasised: a bold state and year read like a search match. No spaces are added inside the number, so selecting or copying gives it exactly. A partial number search marks the matched part.
 
 ## Layout
 
@@ -75,12 +76,12 @@ Also the former name of Lotusfield Chemicals (India) Limited. Jump to it
 | Company                          Registered      Paid-up      Status  |
 |-----------------------------------------------------------------------|
 | Devgiri Chemicals Private Ltd.   Tamil Nadu      ₹3.51 crore  Active  |
-| U82121TN2018PTC174117 [copy]     25 Jan 2018                          |
+| CIN U82121TN2018PTC174117 [copy] 25 Jan 2018                          |
 |                                  (8 years)                            |
 |-----------------------------------------------------------------------|
 | Devgiri Chemicals Private Ltd.   Tamil Nadu      ₹2.40 crore  Active  |
 | Formerly Udayan Chemicals Pvt Ltd  28 Jul 2007                        |
-| U52469TN2007PTC116303 [copy]     (19 years)                           |
+| CIN U52469TN2007PTC116303 [copy] (19 years)                           |
 +-----------------------------------------------------------------------+
                           [ Show more ]
 Sample data: 600 made-up companies. Not official records.
@@ -102,7 +103,7 @@ Find a company
 | (Active)                   |
 | Tamil Nadu                 |
 | 25 Jan 2018 (8 years)      |
-| U82121TN2018PTC174117 [copy]
+| CIN U82121TN2018PTC174117 [copy]
 | Paid-up ₹3.51 crore        |
 |----------------------------|
 ```
@@ -116,9 +117,10 @@ Find a company
 | Filters, no query | The filtered list |
 | Results | Count, then notes (shared name, former name), then the list, 20 at a time |
 | Matched a former name | "Formerly ..." marked and labelled "Matched former name" |
-| No match | "No company matches '...'". Try fewer words, a former name, or the company number. If one word matches: "See 29 matching Devgiri" |
+| No match | "No company matches '...'". Try fewer words, a former name, or the company number. If one word matches: "See 29 matching 'Devgiri'", with the word as typed |
 | Number not found | "No company has the number ..." and, if one is a character away, its name with "Show this company" |
-| Hidden by filters | "3 matches are hidden by your filters." with "Clear filters" |
+| All hidden by filters | "3 matches are hidden by your filters." with "Clear filters" |
+| Some hidden by filters | Count line: "2 matches, 30 hidden by filters." with "Clear filters" |
 | Too little | "Type at least two letters of the name." |
 | Part of a number | "Type at least 8 characters of the number, or its last 6 digits." |
 | Too long (over 100 characters, no number inside) | "Paste just the company's name or number." |
@@ -127,12 +129,16 @@ Rows are not links (there is no detail page), so they have no hover effect.
 
 | Control | States |
 |---|---|
-| Search box | rest, hover, focus (2px `accent` ring), filled (clear button; Esc also clears), disabled |
+| Search box | rest, hover (darker border), focus (2px `accent` ring), filled (clear button; Esc also clears), disabled |
 | Select | rest, hover, focus, filtering (`accent-strong` border) |
 | Copy | rest, hover, focus, copied (tick and "Copied", 1.5s), failed ("Select the number to copy it") |
 | Text buttons | rest, hover (underline), focus, pressed |
 
-Result counts and copy results are announced to screen readers.
+Result counts, copy results and the messages that replace results are announced to screen readers.
+
+When a button removes itself, focus moves on instead of jumping to the top: "Clear filters" to the state dropdown (the search box would open a phone's keyboard), "Show more" to the first new row.
+
+Paid-up capital: crore always with two decimals (₹2.40 crore), lakh as it comes (₹15 lakh).
 
 ## Order
 
@@ -170,6 +176,6 @@ Reduced motion (`MotionConfig reducedMotion="user"`): no sliding or scaling, onl
 
 ## Components
 
-- From shadcn/ui: `native-select`, `input-group` (search box with icon and clear button), `button`.
-- Written here: result row, status badge, messages.
+- From shadcn/ui: `native-select`, `button`.
+- Written here: search box (a plain input with an icon and a clear button), result row, status badge, messages.
 - Selects are the browser's own. On a phone that opens the system picker: large targets, never clipped, works with keyboard and screen readers, and needs no extra code.

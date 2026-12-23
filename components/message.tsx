@@ -24,10 +24,11 @@ export default function Message({ result, query, filtering, onQuery, onClearFilt
   const { kind, matches, hidden, number, suggestion, narrower } = result
   const short = query.trim().length > 60 ? `${query.trim().slice(0, 60)}…` : query.trim()
 
+  const examples = kind === 'browse' && !filtering
   let key: string = kind
   let body: ReactNode
 
-  if (kind === 'browse' && !filtering) {
+  if (examples) {
     body = (
       <>
         <h2 className="font-bold">Try one of these</h2>
@@ -92,15 +93,22 @@ export default function Message({ result, query, filtering, onQuery, onClearFilt
         )}
       </>
     )
-  } else {
-    return null
   }
 
   // Keyed by kind: it fades in once, not again on every keystroke
-  return (
-    <m.div key={key} className="mt-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+  const content = body && (
+    <m.div key={key} className="mt-4 md:mt-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       {body}
     </m.div>
+  )
+
+  // Screen readers only announce changes inside a region that is already there.
+  // The examples stay outside it, so clearing the box doesn't read them all out.
+  return (
+    <>
+      <div role="status">{!examples && content}</div>
+      {examples && content}
+    </>
   )
 }
 

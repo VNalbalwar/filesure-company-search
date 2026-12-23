@@ -3,6 +3,7 @@
 import { AnimatePresence, useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import type { Search } from '@/lib/search'
 import CompanyRow, { COLUMNS } from './company-row'
@@ -16,10 +17,12 @@ type Props = {
   shown: number
   cause: Cause
   onShow: (shown: number) => void
+  filtering: boolean
+  onClearFilters: () => void
 }
 
-export default function Results({ result, visible, shown, cause, onShow }: Props) {
-  const { matches, sharedName, formerName } = result
+export default function Results({ result, visible, shown, cause, onShow, filtering, onClearFilters }: Props) {
+  const { matches, hidden, sharedName, formerName } = result
   const rows = visible ? matches.slice(0, shown) : []
   const [jumpedTo, setJumpedTo] = useState('')
   const reducedMotion = useReducedMotion()
@@ -40,31 +43,51 @@ export default function Results({ result, visible, shown, cause, onShow }: Props
     setJumpedTo(formerName.number)
   }
 
+  // The button may disappear, so focus moves to the first of the new rows
+  const showMore = () => {
+    const firstNew = matches[shown].company.number
+    flushSync(() => onShow(shown + PAGE))
+    document.getElementById(firstNew)?.focus({ preventScroll: true })
+  }
+
   const count =
     result.kind === 'browse'
       ? `${matches.length} ${matches.length === 1 ? 'company' : 'companies'}, A to Z`
       : `${matches.length} ${matches.length === 1 ? 'match' : 'matches'}`
 
+  // With filters only, everything else is "hidden", which is not worth saying
+  const hiddenNote = result.kind === 'results' && hidden > 0 ? `, ${hidden} hidden by filters.` : ''
+
   return (
     <>
-      <div className="mt-6 space-y-1 text-sm">
-        <p role="status" className="text-muted-foreground">
-          {rows.length > 0 && count}
-        </p>
+      <div className="mt-3 space-y-1 text-sm md:mt-6">
+        <div className="flex flex-wrap items-center gap-x-2">
+          <p role="status" className="text-muted-foreground">
+            {rows.length > 0 && count + hiddenNote}
+          </p>
+          {filtering && rows.length > 0 && (
+            <Button variant="link" className="-my-3 h-11 px-0" onClick={onClearFilters}>
+              Clear filters
+            </Button>
+          )}
+        </div>
         {sharedName && (
           <p>
             {sharedName.count} companies share the name “{sharedName.name}”. Compare state, date and number.
           </p>
         )}
         {formerName && (
-          <p>
-            {formerName.count === 1
-              ? `Also the former name of ${formerName.name}.`
-              : `${formerName.count} other companies used to have this name.`}{' '}
-            <Button variant="link" className="h-11 px-1" onClick={jump}>
+          <div>
+            <p>
+              {formerName.count === 1
+                ? `Also the former name of ${formerName.name}.`
+                : `${formerName.count} other companies used to have this name.`}
+            </p>
+            {/* 44px to tap, but takes only 28px of height */}
+            <Button variant="link" className="-my-2 h-11 px-0" onClick={jump}>
               Jump to {formerName.count === 1 ? 'it' : 'them'}
             </Button>
-          </p>
+          </div>
         )}
       </div>
 
@@ -98,7 +121,7 @@ export default function Results({ result, visible, shown, cause, onShow }: Props
                 exit="gone"
                 // Rows slide into place only after a filter change
                 transition={{ layout: { duration: cause === 'filter' ? 0.18 : 0 } }}
-                className={`border-b last:border-b-0 ${jumpedTo === match.company.number ? 'bg-mark' : 'bg-surface'}`}
+                className={`border-b last:border-b-0 focus-visible:-outline-offset-2 ${jumpedTo === match.company.number ? 'bg-mark' : 'bg-surface'}`}
               >
                 <CompanyRow match={match} />
               </m.li>
@@ -109,7 +132,7 @@ export default function Results({ result, visible, shown, cause, onShow }: Props
 
       {visible && matches.length > shown && (
         <div className="mt-4 text-center">
-          <Button variant="outline" className="h-11 border-input px-6 text-base" onClick={() => onShow(shown + PAGE)}>
+          <Button variant="outline" className="h-11 border-input px-6 text-base" onClick={showMore}>
             Show more
           </Button>
         </div>

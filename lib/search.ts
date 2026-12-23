@@ -308,9 +308,13 @@ export function search(companies: Company[], query: string, filters: Filters = {
   const all = matchNames(companies, queries)
   if (all.length || words.length < 2) return answer(all, notes(all.filter(keep)))
 
-  const narrower = words
+  const best = words
     .map((word) => ({ word, count: matchNames(companies, [{ words: [word], legal, extraFixes: 0 }]).filter(keep).length }))
     .filter((option) => option.count > 0)
     .sort((a, b) => a.count - b.count)[0]
-  return answer(all, { narrower })
+  if (!best) return answer(all)
+
+  // Show the word the way it was typed
+  const typed = text.split(/[^a-z0-9]+/i).find((word) => word.toLowerCase() === best.word)
+  return answer(all, { narrower: { word: typed ?? best.word, count: best.count } })
 }
