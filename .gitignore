@@ -1,0 +1,17 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets and local settings
+.env*
+*.pem
+.vercel/
+.claude/
+
+# noise
+.DS_Store
+*.log
