@@ -7,9 +7,12 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
@@ -20,8 +23,6 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@base-ui/react": "1.10.0",
-    "class-variance-authority": "0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "1.96.0",
     "motion": "15.0.3",

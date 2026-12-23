@@ -30,6 +30,8 @@
     "next-env.d.ts",
     "app",
     "components",
+    "e2e",
+    "playwright.config.ts",
     "lib",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
