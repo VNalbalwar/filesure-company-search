@@ -27,7 +27,7 @@ Status badges always carry the word, so colour is never the only signal.
 | Amalgamated | `#7A4A00` on `#FCF0D6` |
 | Strike Off | `#47445A` on `#E9E7EF` |
 
-All text pairs measure at least 6:1. `control-line` is 3.5:1.
+Text on `ground`, `surface` and the status badges measures at least 6:1. On `mark`, `ink` is 13.5:1, while `muted` and `accent-strong` are about 5.5:1. All pass the 4.5:1 minimum. `control-line` is 3.5:1.
 
 ## Type
 
@@ -120,6 +120,7 @@ Find a company
 | Number not found | "No company has the number ..." and, if one is a character away, its name with "Show this company" |
 | Hidden by filters | "3 matches are hidden by your filters." with "Clear filters" |
 | Too little | "Type at least two letters of the name." |
+| Part of a number | "Type at least 8 characters of the number, or its last 6 digits." |
 | Too long (over 100 characters, no number inside) | "Paste just the company's name or number." |
 
 Rows are not links (there is no detail page), so they have no hover effect.
@@ -132,6 +133,26 @@ Rows are not links (there is no detail page), so they have no hover effect.
 | Text buttons | rest, hover (underline), focus, pressed |
 
 Result counts and copy results are announced to screen readers.
+
+## Order
+
+| When | Order |
+|---|---|
+| A query | By match: fewest spelling fixes, whole name matched, current before former, legal ending, Active, newest |
+| Filters only, empty query | Name A to Z, then newest. Companies sharing a name sit together. The count line says "A to Z" |
+
+## The former-name note and "Jump to it"
+
+The note shows when a company matched by its former name (every word of that name) sits below a current-name result. "Jump to it" loads as many rows as needed to include that row (in steps of 20), scrolls to it, moves keyboard focus to it and marks it briefly. With reduced motion it jumps without smooth scrolling.
+
+## Web address
+
+`?q=devgiri&state=Tamil+Nadu&status=Active`
+
+- A refresh or a shared link restores the query and both filters.
+- The address is replaced, never added to, so typing and filtering create no history entries. Back leaves the page.
+- It is written shortly after typing pauses, because some browsers block very frequent updates.
+- A state or status that doesn't exist is ignored.
 
 ## Motion
 
