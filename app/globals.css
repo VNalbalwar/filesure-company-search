@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* Light only. Without this, the dark: classes in shadcn follow the phone's theme */
+@custom-variant dark (&:is(.dark *));
+
+/* Colours from DESIGN.md. Where shadcn expects a name, that name is used:
+   foreground = ink, muted-foreground = muted, input = control-line,
+   ring = accent, primary = accent-strong, border = line */
+@theme inline {
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+
+  --color-ground: #f6f5f9;
+  --color-surface: #ffffff;
+  --color-background: #ffffff;
+  --color-foreground: #1e1b2e;
+  --color-muted: #efedf4;
+  --color-muted-foreground: #5a576e;
+  --color-border: #e3e0ea;
+  --color-input: #8b879e;
+  --color-ring: #a860b9;
+  --color-primary: #85399a;
+  --color-primary-foreground: #ffffff;
+  --color-mark: #f0e2f4;
+
+  --radius-md: 8px;
+  --radius-lg: 10px;
+}
+
+:root {
+  color-scheme: light;
+  --radius: 10px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-ground font-sans text-foreground antialiased;
+    caret-color: var(--color-primary);
+  }
+  ::selection {
+    background: var(--color-mark);
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  mark {
+    @apply rounded-sm bg-mark text-inherit;
+  }
+}
