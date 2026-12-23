@@ -3,7 +3,6 @@
 import { CheckIcon, CopyIcon } from 'lucide-react'
 import * as m from 'motion/react-m'
 import { useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { age, date, rupees, splitNumber } from '@/lib/format'
 import { highlight, type Match } from '@/lib/search'
 
@@ -78,31 +77,33 @@ function CopyButton({ number }: { number: string }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
 
   const copy = async () => {
+    let outcome: 'copied' | 'failed' = 'copied'
     try {
       await navigator.clipboard.writeText(number)
-      setState('copied')
     } catch {
-      setState('failed')
+      outcome = 'failed'
     }
-    setTimeout(() => setState('idle'), state === 'failed' ? 3000 : 1500)
+    setState(outcome)
+    // A failure needs longer: there is a sentence to read
+    setTimeout(() => setState('idle'), outcome === 'failed' ? 3000 : 1500)
   }
 
   return (
     <>
-      <Button
-        variant="ghost"
-        className="h-11 min-w-11 text-muted-foreground"
+      <button
+        type="button"
+        className="flex h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-2 text-sm font-medium text-muted-foreground hover:bg-muted active:translate-y-px"
         aria-label={`Copy company number ${number}`}
         onClick={copy}
       >
         {state === 'copied' ? (
           <m.span className="flex items-center gap-1 text-primary" initial={{ scale: 0.8 }} animate={{ scale: 1 }}>
-            <CheckIcon aria-hidden /> Copied
+            <CheckIcon aria-hidden className="size-4" /> Copied
           </m.span>
         ) : (
-          <CopyIcon aria-hidden />
+          <CopyIcon aria-hidden className="size-4" />
         )}
-      </Button>
+      </button>
       <span role="status" className="text-sm">
         {state === 'copied' && <span className="sr-only">Company number copied</span>}
         {state === 'failed' && 'Select the number to copy it'}

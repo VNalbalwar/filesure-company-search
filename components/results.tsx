@@ -2,9 +2,7 @@
 
 import { AnimatePresence, useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
-import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Button } from '@/components/ui/button'
 import type { Search } from '@/lib/search'
 import CompanyRow, { COLUMNS } from './company-row'
 import type { Cause } from './search'
@@ -24,23 +22,16 @@ type Props = {
 export default function Results({ result, visible, shown, cause, onShow, filtering, onClearFilters }: Props) {
   const { matches, hidden, sharedName, formerName } = result
   const rows = visible ? matches.slice(0, shown) : []
-  const [jumpedTo, setJumpedTo] = useState('')
   const reducedMotion = useReducedMotion()
 
-  // Runs after the rows needed for the jump are on screen
-  useEffect(() => {
-    if (!jumpedTo) return
-    const row = document.getElementById(jumpedTo)
-    row?.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' })
-    row?.focus({ preventScroll: true })
-    const timer = setTimeout(() => setJumpedTo(''), 2000)
-    return () => clearTimeout(timer)
-  }, [jumpedTo, reducedMotion])
-
+  // flushSync puts the new rows on screen at once, so they can be scrolled to
   const jump = () => {
     if (!formerName) return
-    onShow(Math.max(shown, Math.ceil((formerName.at + 1) / PAGE) * PAGE))
-    setJumpedTo(formerName.number)
+    flushSync(() => onShow(Math.max(shown, Math.ceil((formerName.at + 1) / PAGE) * PAGE)))
+    const row = document.getElementById(formerName.number)!
+    row.dataset.jumped = '' // tints it while it has focus (see the row's classes)
+    row.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' })
+    row.focus({ preventScroll: true })
   }
 
   // The button may disappear, so focus moves to the first of the new rows
@@ -66,9 +57,9 @@ export default function Results({ result, visible, shown, cause, onShow, filteri
             {rows.length > 0 && count + hiddenNote}
           </p>
           {filtering && rows.length > 0 && (
-            <Button variant="link" className="-my-3 h-11 px-0" onClick={onClearFilters}>
+            <button type="button" className="link-button -my-3 h-11" onClick={onClearFilters}>
               Clear filters
-            </Button>
+            </button>
           )}
         </div>
         {sharedName && (
@@ -84,9 +75,9 @@ export default function Results({ result, visible, shown, cause, onShow, filteri
                 : `${formerName.count} other companies used to have this name.`}
             </p>
             {/* 44px to tap, but takes only 28px of height */}
-            <Button variant="link" className="-my-2 h-11 px-0" onClick={jump}>
+            <button type="button" className="link-button -my-2 h-11" onClick={jump}>
               Jump to {formerName.count === 1 ? 'it' : 'them'}
-            </Button>
+            </button>
           </div>
         )}
       </div>
@@ -121,7 +112,7 @@ export default function Results({ result, visible, shown, cause, onShow, filteri
                 exit="gone"
                 // Rows slide into place only after a filter change
                 transition={{ layout: { duration: cause === 'filter' ? 0.18 : 0 } }}
-                className={`border-b last:border-b-0 focus-visible:-outline-offset-2 ${jumpedTo === match.company.number ? 'bg-mark' : 'bg-surface'}`}
+                className="border-b bg-surface last:border-b-0 focus-visible:-outline-offset-2 data-jumped:focus:bg-mark data-jumped:focus:[&_mark]:bg-surface"
               >
                 <CompanyRow match={match} />
               </m.li>
@@ -132,9 +123,13 @@ export default function Results({ result, visible, shown, cause, onShow, filteri
 
       {visible && matches.length > shown && (
         <div className="mt-4 text-center">
-          <Button variant="outline" className="h-11 border-input px-6 text-base" onClick={showMore}>
+          <button
+            type="button"
+            className="h-11 rounded-lg border border-input bg-surface px-6 font-medium hover:bg-muted active:translate-y-px"
+            onClick={showMore}
+          >
             Show more
-          </Button>
+          </button>
         </div>
       )}
     </>

@@ -270,9 +270,12 @@ export function search(companies: Company[], query: string, filters: Filters = {
     (!filters.state || company.state === filters.state) &&
     (!filters.status || company.status === filters.status)
 
+  // Filtering and notes happen here, on the list that is returned. A sort added
+  // here, before notes(), keeps "Jump to it" pointing at the right row.
   const answer = (all: Match[], extra: Partial<Search> = {}): Search => {
     const matches = all.filter(keep)
-    return { kind: matches.length ? 'results' : 'none', matches, hidden: all.length - matches.length, ...extra }
+    const kind = matches.length ? 'results' : 'none'
+    return { kind, matches, hidden: all.length - matches.length, ...notes(matches), ...extra }
   }
   const nothing = (kind: Search['kind']): Search => ({ kind, matches: [], hidden: 0 })
 
@@ -306,7 +309,7 @@ export function search(companies: Company[], query: string, filters: Filters = {
   if (words.join('').length < 2) return nothing('too-short')
 
   const all = matchNames(companies, queries)
-  if (all.length || words.length < 2) return answer(all, notes(all.filter(keep)))
+  if (all.length || words.length < 2) return answer(all)
 
   const best = words
     .map((word) => ({ word, count: matchNames(companies, [{ words: [word], legal, extraFixes: 0 }]).filter(keep).length }))

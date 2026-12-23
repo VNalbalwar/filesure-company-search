@@ -131,7 +131,7 @@ Rows are not links (there is no detail page), so they have no hover effect.
 |---|---|
 | Search box | rest, hover (darker border), focus (2px `accent` ring), filled (clear button; Esc also clears), disabled |
 | Select | rest, hover, focus, filtering (`accent-strong` border) |
-| Copy | rest, hover, focus, copied (tick and "Copied", 1.5s), failed ("Select the number to copy it") |
+| Copy | rest, hover, focus, copied (tick and "Copied", 1.5s), failed ("Select the number to copy it", 3s) |
 | Text buttons | rest, hover (underline), focus, pressed |
 
 Result counts, copy results and the messages that replace results are announced to screen readers.
@@ -149,7 +149,7 @@ Paid-up capital: crore always with two decimals (₹2.40 crore), lakh as it come
 
 ## The former-name note and "Jump to it"
 
-The note shows when a company matched by its former name (every word of that name) sits below a current-name result. "Jump to it" loads as many rows as needed to include that row (in steps of 20), scrolls to it, moves keyboard focus to it and marks it briefly. With reduced motion it jumps without smooth scrolling.
+The note shows when a company matched by its former name (every word of that name) sits below a current-name result. "Jump to it" loads as many rows as needed to include that row (in steps of 20), scrolls to it, moves keyboard focus to it and tints it while it has focus. Clicking a row does not tint it, since rows are not links. With reduced motion it jumps without smooth scrolling.
 
 ## Web address
 
@@ -176,6 +176,6 @@ Reduced motion (`MotionConfig reducedMotion="user"`): no sliding or scaling, onl
 
 ## Components
 
-- From shadcn/ui: `native-select`, `button`.
+- From shadcn/ui: `native-select` only. Buttons are plain `<button>` elements.
 - Written here: search box (a plain input with an icon and a clear button), result row, status badge, messages.
 - Selects are the browser's own. On a phone that opens the system picker: large targets, never clipped, works with keyboard and screen readers, and needs no extra code.

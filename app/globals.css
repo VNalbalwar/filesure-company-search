@@ -55,3 +55,10 @@
     @apply rounded-sm bg-mark text-inherit;
   }
 }
+
+/* A button that reads as a link */
+@layer components {
+  .link-button {
+    @apply font-medium text-primary underline-offset-4 hover:underline active:translate-y-px;
+  }
+}

@@ -2,7 +2,6 @@
 
 import * as m from 'motion/react-m'
 import type { ReactNode } from 'react'
-import { Button } from '@/components/ui/button'
 import type { Search } from '@/lib/search'
 
 const EXAMPLES = [
@@ -114,8 +113,8 @@ export default function Message({ result, query, filtering, onQuery, onClearFilt
 
 function TextButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <Button variant="link" className="h-11 px-0 text-base" onClick={onClick}>
+    <button type="button" className="link-button h-11" onClick={onClick}>
       {children}
-    </Button>
+    </button>
   )
 }
